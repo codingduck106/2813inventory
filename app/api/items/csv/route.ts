@@ -140,15 +140,8 @@ export async function POST(req: NextRequest) {
     await prisma.log.create({
       data: {
         itemId: updated.itemId,
-        itemName: updated.name,
-        qtyOrAvailability:
-          updated.inventoryType === "COUNTABLE" ? String(updated.quantity) : String(updated.bulkStatus),
-        inventoryType: updated.inventoryType,
         action: "UPDATED",
-        lowStockThreshold: updated.lowStockThreshold,
-        subteamId: updated.subteamId,
         updatedBy,
-        note: "Bulk update via CSV import",
       },
     });
 

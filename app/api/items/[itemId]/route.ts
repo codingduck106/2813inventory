@@ -54,13 +54,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   await prisma.log.create({
     data: {
       itemId: updated.itemId,
-      itemName: updated.name,
-      qtyOrAvailability:
-        updated.inventoryType === "COUNTABLE" ? String(updated.quantity) : String(updated.bulkStatus),
-      inventoryType: updated.inventoryType,
       action: "UPDATED",
-      lowStockThreshold: updated.lowStockThreshold,
-      subteamId: updated.subteamId,
       updatedBy: data.updatedBy,
     },
   });
@@ -73,13 +67,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
       await prisma.log.create({
         data: {
           itemId: updated.itemId,
-          itemName: updated.name,
-          qtyOrAvailability:
-            updated.inventoryType === "COUNTABLE" ? String(updated.quantity) : String(updated.bulkStatus),
-          inventoryType: updated.inventoryType,
           action: "ALERT_SENT",
-          lowStockThreshold: updated.lowStockThreshold,
-          subteamId: updated.subteamId,
           updatedBy: "system",
         },
       });
@@ -107,13 +95,7 @@ export async function DELETE(req: NextRequest, { params }: Params) {
   await prisma.log.create({
     data: {
       itemId: existing.itemId,
-      itemName: existing.name,
-      qtyOrAvailability:
-        existing.inventoryType === "COUNTABLE" ? String(existing.quantity) : String(existing.bulkStatus),
-      inventoryType: existing.inventoryType,
       action: "DELETED",
-      lowStockThreshold: existing.lowStockThreshold,
-      subteamId: existing.subteamId,
       updatedBy,
     },
   });

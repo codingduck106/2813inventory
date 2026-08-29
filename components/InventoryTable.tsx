@@ -55,7 +55,7 @@ export default function InventoryTable({
       if (filters.lowStockOnly && stockLevelOf(item) === "enough") return false;
       if (filters.search) {
         const q = filters.search.toLowerCase();
-        const haystack = `${item.itemId} ${item.name} ${item.location ?? ""}`.toLowerCase();
+        const haystack = `${item.itemId} ${item.name} ${item.location ?? ""} ${item.notes ?? ""}`.toLowerCase();
         if (!haystack.includes(q)) return false;
       }
       return true;
@@ -184,7 +184,7 @@ export default function InventoryTable({
             id="filter-search"
             value={filters.search}
             onChange={(e) => setFilters((f) => ({ ...f, search: e.target.value }))}
-            placeholder="name, ID, location..."
+            placeholder="name, ID, location, notes..."
             className="w-44 rounded-sm border border-line bg-base px-2 py-1 text-sm"
           />
         </div>

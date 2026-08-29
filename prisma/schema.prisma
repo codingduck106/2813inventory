@@ -90,17 +90,11 @@ model Item {
 // must survive even if the item it describes is later deleted, so the history
 // of a deleted item is still visible on the Logs page.
 model Log {
-  id                String        @id @default(cuid())
-  itemId            String        // the human-facing item ID, e.g. "MECH-PART-001"
-  itemName          String
-  qtyOrAvailability String        // "12" for countable, "LOW"/"RESTOCK"/"ENOUGH" for bulk
-  inventoryType     InventoryType
-  action            LogAction
-  lowStockThreshold Int?
-  subteamId         String?
-  updatedBy         String
-  updatedAt         DateTime      @default(now())
-  note              String?
+  id        String    @id @default(cuid())
+  itemId    String    // the human-facing item ID, e.g. "MECH-PART-001"
+  action    LogAction
+  updatedBy String
+  updatedAt DateTime  @default(now())
 
   @@index([itemId])
   @@index([updatedAt])

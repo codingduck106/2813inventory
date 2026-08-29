@@ -34,13 +34,7 @@ export async function GET(req: NextRequest) {
       await prisma.log.create({
         data: {
           itemId: item.itemId,
-          itemName: item.name,
-          qtyOrAvailability:
-            item.inventoryType === "COUNTABLE" ? String(item.quantity) : String(item.bulkStatus),
-          inventoryType: item.inventoryType,
           action: "ALERT_SENT",
-          lowStockThreshold: item.lowStockThreshold,
-          subteamId: item.subteamId,
           updatedBy: "system",
         },
       });

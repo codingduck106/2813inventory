@@ -28,6 +28,7 @@ export async function GET(req: NextRequest) {
       { name: { contains: search, mode: "insensitive" } },
       { itemId: { contains: search, mode: "insensitive" } },
       { location: { contains: search, mode: "insensitive" } },
+      { notes: { contains: search, mode: "insensitive" } },
     ];
   }
 
@@ -79,13 +80,7 @@ export async function POST(req: NextRequest) {
   await prisma.log.create({
     data: {
       itemId: item.itemId,
-      itemName: item.name,
-      qtyOrAvailability:
-        item.inventoryType === "COUNTABLE" ? String(item.quantity) : String(item.bulkStatus),
-      inventoryType: item.inventoryType,
       action: "CREATED",
-      lowStockThreshold: item.lowStockThreshold,
-      subteamId: item.subteamId,
       updatedBy: data.updatedBy,
     },
   });
@@ -99,13 +94,7 @@ export async function POST(req: NextRequest) {
       await prisma.log.create({
         data: {
           itemId: item.itemId,
-          itemName: item.name,
-          qtyOrAvailability:
-            item.inventoryType === "COUNTABLE" ? String(item.quantity) : String(item.bulkStatus),
-          inventoryType: item.inventoryType,
           action: "ALERT_SENT",
-          lowStockThreshold: item.lowStockThreshold,
-          subteamId: item.subteamId,
           updatedBy: "system",
         },
       });

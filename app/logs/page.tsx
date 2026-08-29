@@ -71,15 +71,12 @@ export default async function LogsPage({
       </div>
 
       <div className="overflow-x-auto rounded-sm border border-line bg-surface">
-        <table className="w-full min-w-[800px] border-collapse text-sm">
+        <table className="w-full min-w-[500px] border-collapse text-sm">
           <thead>
             <tr className="border-b border-line bg-base text-left text-xs font-semibold uppercase tracking-wide text-subtle">
               <th className="px-3 py-2">When</th>
               <th className="px-3 py-2">Item</th>
               <th className="px-3 py-2">Action</th>
-              <th className="px-3 py-2">Qty / availability</th>
-              <th className="px-3 py-2">Threshold</th>
-              <th className="px-3 py-2">Type</th>
               <th className="px-3 py-2">By</th>
             </tr>
           </thead>
@@ -91,24 +88,16 @@ export default async function LogsPage({
                 </td>
                 <td className="px-3 py-2 align-top">
                   <ItemIdBadge itemId={log.itemId} />
-                  <div className="mt-1 text-xs text-subtle">{log.itemName}</div>
                 </td>
                 <td className={`px-3 py-2 align-top text-xs font-semibold ${ACTION_CLASSES[log.action] ?? ""}`}>
                   {ACTION_LABELS[log.action] ?? log.action}
-                </td>
-                <td className="px-3 py-2 align-top font-mono text-xs">{log.qtyOrAvailability}</td>
-                <td className="px-3 py-2 align-top font-mono text-xs text-subtle">
-                  {log.lowStockThreshold ?? "—"}
-                </td>
-                <td className="px-3 py-2 align-top text-xs text-subtle">
-                  {log.inventoryType === "COUNTABLE" ? "Countable" : "Bulk"}
                 </td>
                 <td className="px-3 py-2 align-top text-xs text-subtle">{log.updatedBy}</td>
               </tr>
             ))}
             {logs.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-3 py-10 text-center text-sm text-subtle">
+                <td colSpan={4} className="px-3 py-10 text-center text-sm text-subtle">
                   {itemId ? `No history for ${itemId} yet.` : "No changes logged yet."}
                 </td>
               </tr>
