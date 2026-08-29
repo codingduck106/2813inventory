@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background-color: #edf1ef;
+  color: #121a1c;
+}
+
+/* Visible keyboard focus everywhere, incl. inline-editable grid cells */
+:focus-visible {
+  outline: 2px solid #1f5f8b;
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Punch-hole texture for the ID badge — echoes a label-maker / bin-tag look */
+.id-badge {
+  position: relative;
+}
+.id-badge::before {
+  content: "";
+  position: absolute;
+  left: -3px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #edf1ef;
+  border: 1px solid #d7e0dd;
+  transform: translateY(-50%);
+}

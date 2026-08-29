@@ -1,0 +1,107 @@
+// Team 2813 Inventory System — Prisma schema
+// Run `npm run db:push` (dev) or use migrations (prod) to apply this to Postgres.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum InventoryType {
+  COUNTABLE
+  BULK
+}
+
+// Bulk items don't get an exact count — just a bucket.
+enum BulkStatus {
+  ENOUGH   // well stocked
+  LOW      // getting low, keep an eye on it
+  RESTOCK  // needs to be restocked now
+}
+
+// Second segment of the item ID: [SUBTEAM_ID]-[PART/TOOL]-[NUMBER]
+enum ItemCategory {
+  PART
+  TOOL
+}
+
+enum LogAction {
+  CREATED
+  UPDATED
+  RESTOCKED
+  DELETED
+  ALERT_SENT
+}
+
+// A subteam owns a namespace of IDs, e.g. MECH, ELEC, SOFT, DRIVE, PNEU, BUS.
+// Configurable per-team instead of hardcoded, so any team can set their own codes.
+model Subteam {
+  id        String   @id // short code used directly in item IDs, e.g. "MECH"
+  name      String
+  createdAt DateTime @default(now())
+  items     Item[]
+}
+
+// Atomic per-(subteam, category) counter used to generate the [NUMBER] segment.
+// Upserted with an atomic increment so concurrent "Add Item" submissions never
+// collide on the same ID, even if two people hit Save at the same moment.
+model Counter {
+  key   String @id // e.g. "MECH-PART"
+  value Int    @default(0)
+}
+
+model Item {
+  id                String        @id @default(cuid())
+  itemId            String        @unique // e.g. "MECH-PART-001" — the human-facing ID
+  name              String
+  subteamId         String
+  subteam           Subteam       @relation(fields: [subteamId], references: [id])
+  category          ItemCategory
+  inventoryType     InventoryType
+
+  // COUNTABLE fields
+  quantity          Int?          // exact count, only used when inventoryType = COUNTABLE
+  lowStockThreshold Int?          // alert fires when quantity <= this, COUNTABLE only
+
+  // BULK fields
+  bulkStatus        BulkStatus?   // only used when inventoryType = BULK
+
+  location          String?
+  notes             String?
+
+  lastUpdated       DateTime      @updatedAt
+  lastUpdatedBy     String
+
+  // prevents duplicate alert spam: only re-alert after the item is restocked
+  // above threshold and dips again
+  lastAlertSentAt   DateTime?
+
+  createdAt         DateTime      @default(now())
+
+  @@index([subteamId])
+  @@index([inventoryType])
+  @@index([category])
+}
+
+// Append-only audit log. Deliberately NOT a foreign key to Item — a log entry
+// must survive even if the item it describes is later deleted, so the history
+// of a deleted item is still visible on the Logs page.
+model Log {
+  id                String        @id @default(cuid())
+  itemId            String        // the human-facing item ID, e.g. "MECH-PART-001"
+  itemName          String
+  qtyOrAvailability String        // "12" for countable, "LOW"/"RESTOCK"/"ENOUGH" for bulk
+  inventoryType     InventoryType
+  action            LogAction
+  lowStockThreshold Int?
+  subteamId         String?
+  updatedBy         String
+  updatedAt         DateTime      @default(now())
+  note              String?
+
+  @@index([itemId])
+  @@index([updatedAt])
+}
